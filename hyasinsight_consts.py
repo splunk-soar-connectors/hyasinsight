@@ -108,7 +108,9 @@ HYAS_TEST_CONN_FAILED = "Test Connectivity Failed."
 
 HYAS_ERROR_ASSET_API_KEY_ = "API Key asset setting not configured! Please validate asset configuration and save"  # pragma: allowlist secret
 HYAS_ERROR_CODE_MESSAGE = "Error code unavailable"
-HYAS_ERROR_MESSAGE_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+HYAS_ERROR_MESSAGE_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 HYAS_PARSE_ERROR_MESSAGE = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 HYAS_HTML_ERROR_MESSAGE = "Please check the asset configuration and|or action parameters"
 HYAS_ASSET_ERROR_MESSAGE = "Please check the asset configuration and|or action parameters"
@@ -182,15 +184,31 @@ ACTION_ID = [
 DEFAULT_REQUEST_TIMEOUT = 600  # in seconds
 
 PASSIVE_IOC = {"ipv4_regex": "ipv4", "domain_regex": "domain"}
-DYNAMIC_IOC = {"ipv4_regex": "ip", "ipv6_regex": "ip", "email_regex": "email", "domain_regex": "domain"}
+DYNAMIC_IOC = {
+    "ipv4_regex": "ip",
+    "ipv6_regex": "ip",
+    "email_regex": "email",
+    "domain_regex": "domain",
+}
 PASSIVEHASH_IOC = {"ipv4_regex": "ipv4", "domain_regex": "domain"}
-C2ATTRIBUTION_IOC = {"ipv4_regex": "ip", "ipv6_regex": "ip", "email_regex": "email", "domain_regex": "domain", "sha256_regex": "sha256"}
+C2ATTRIBUTION_IOC = {
+    "ipv4_regex": "ip",
+    "ipv6_regex": "ip",
+    "email_regex": "email",
+    "domain_regex": "domain",
+    "sha256_regex": "sha256",
+}
 WHOIS_IOC = {"phone_regex": "phone", "email_regex": "email", "domain_regex": "domain"}
 WHOIS_CURRENT_NAMES = {"domain_regex": "domain"}
 SINKHOLE_IOC = {"ipv4_regex": "ipv4"}
 SSL_IOC = {"ipv4_regex": "ip", "ipv6_regex": "ip", "sha1_regex": "hash", "domain_regex": "domain"}
 DEVICE_IOC = {"ipv4_regex": "ipv4", "ipv6_regex": "ipv6"}
-SAMPLE_INFORMATION_IOC = {"md5_regex": "hash", "sha256_regex": "hash", "sha1_regex": "hash", "sha512_regex": "hash"}
+SAMPLE_INFORMATION_IOC = {
+    "md5_regex": "hash",
+    "sha256_regex": "hash",
+    "sha1_regex": "hash",
+    "sha512_regex": "hash",
+}
 SAMPLE_IOC = {"md5_regex": "md5", "domain_regex": "domain", "ipv4_regex": "ipv4"}
 OS_INDICATOR_IOC = {
     "md5_regex": "md5",

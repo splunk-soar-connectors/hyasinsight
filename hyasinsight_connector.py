@@ -51,7 +51,12 @@ class HyasInsightConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         status_code = response.status_code
@@ -75,14 +80,21 @@ class HyasInsightConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -211,7 +223,9 @@ class HyasInsightConnector(BaseConnector):
             url = f"{HYAS_BASE_URL}{endpoint}"
 
         try:
-            response = request_func(url, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            response = request_func(
+                url, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT
+            )
 
         except Exception as e:
             error_message = self._get_error_message_from_exception(e)
@@ -574,7 +588,11 @@ class HyasInsightConnector(BaseConnector):
                     return ret_val
 
                 try:
-                    if endpoint != SSL and endpoint != CURRENT_WHOIS and endpoint != SAMPLE_INFORMATION:
+                    if (
+                        endpoint != SSL
+                        and endpoint != CURRENT_WHOIS
+                        and endpoint != SAMPLE_INFORMATION
+                    ):
                         all_response[endpoint] = self.get_flatten_json_response(response, endpoint)
                     elif endpoint == SSL:
                         response = response.get(SSL_CERTS)
@@ -586,7 +604,9 @@ class HyasInsightConnector(BaseConnector):
                         all_response[endpoint] = self.get_flatten_json_response(response, endpoint)
                     elif endpoint == SAMPLE_INFORMATION:
                         response = response.get(SCAN_RESULT)
-                        all_response[SAMPLE_INFORMATION_NAME] = self.get_flatten_json_response(response, endpoint)
+                        all_response[SAMPLE_INFORMATION_NAME] = self.get_flatten_json_response(
+                            response, endpoint
+                        )
                     self.save_progress("Saving Response")
                     action_result.add_data(all_response)
                     return action_result.set_status(phantom.APP_SUCCESS)
@@ -597,7 +617,9 @@ class HyasInsightConnector(BaseConnector):
                         None,
                     )
 
-        return action_result.set_status(phantom.APP_ERROR, HYAS_ERROR_MESSAGE_INVALID_INDICATOR_VALUE)
+        return action_result.set_status(
+            phantom.APP_ERROR, HYAS_ERROR_MESSAGE_INVALID_INDICATOR_VALUE
+        )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
@@ -639,7 +661,11 @@ class HyasInsightConnector(BaseConnector):
                 Exception(f"KeyError: {ke}"),
             )
 
-        self._headers = {HYAS_JSON_APIKEY_HEADER: self._apikey, "Content-Type": "application/json", "User-Agent": "Splunk SOAR"}
+        self._headers = {
+            HYAS_JSON_APIKEY_HEADER: self._apikey,
+            "Content-Type": "application/json",
+            "User-Agent": "Splunk SOAR",
+        }
 
         # self._base_url = config.get('base_url')
 
@@ -691,7 +717,9 @@ def main():
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
