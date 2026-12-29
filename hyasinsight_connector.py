@@ -252,7 +252,7 @@ class HyasInsightConnector(BaseConnector):
         ioc_names_list = IOC_NAME
 
         try:
-            if ioc_type in ioc_names_list.keys():
+            if ioc_type in ioc_names_list:
                 if ioc_type == "ip":
                     ip_dict = ioc_names_list[ioc_type]
                     for key, value in ip_dict.items():
@@ -563,7 +563,7 @@ class HyasInsightConnector(BaseConnector):
         validated_ioc_name = self.validating_ioc(action_result, indicator_type, indicator_value)
         self.save_progress("Creating Payload")
         if validated_ioc_name is not None:
-            if validated_ioc_name in ioc_dict.keys():
+            if validated_ioc_name in ioc_dict:
                 param_name = ioc_dict[validated_ioc_name]
                 if endpoint == CURRENT_WHOIS:
                     payload = json.dumps(
