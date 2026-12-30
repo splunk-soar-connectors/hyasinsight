@@ -27,7 +27,7 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 # Usage of the consts file is recommended
-from hyasinsight_consts import *
+import hyasinsight_consts as consts
 
 
 class RetVal(tuple):
@@ -160,7 +160,7 @@ class HyasInsightConnector(BaseConnector):
         flatten_json_response = []
         if raw_api_response:
             for obj in raw_api_response:
-                if endpoint == OS_INDICATOR:
+                if endpoint == consts.OS_INDICATOR:
                     data = json.loads(obj.get("data", "{}"))
                     obj = {**obj, **data}
                 flatten_json_response.append(self.flatten_json(obj))
@@ -179,23 +179,23 @@ class HyasInsightConnector(BaseConnector):
                     error_code = error.args[0]
                     error_message = error.args[1]
                 elif len(error.args) == 1:
-                    error_code = HYAS_ERROR_CODE_MESSAGE
+                    error_code = consts.HYAS_ERROR_CODE_MESSAGE
                     error_message = error.args[0]
             else:
-                error_code = HYAS_ERROR_CODE_MESSAGE
-                error_message = HYAS_ERROR_MESSAGE_UNAVAILABLE
+                error_code = consts.HYAS_ERROR_CODE_MESSAGE
+                error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
         except:
-            error_code = HYAS_ERROR_CODE_MESSAGE
-            error_message = HYAS_ERROR_MESSAGE_UNAVAILABLE
+            error_code = consts.HYAS_ERROR_CODE_MESSAGE
+            error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
 
         try:
-            if error_code in HYAS_ERROR_CODE_MESSAGE:
+            if error_code in consts.HYAS_ERROR_CODE_MESSAGE:
                 error_text = f"Error Message: {error_message}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_message}"
 
         except:
-            error_text = HYAS_PARSE_ERROR_MESSAGE
+            error_text = consts.HYAS_PARSE_ERROR_MESSAGE
 
         return error_text
 
@@ -217,14 +217,14 @@ class HyasInsightConnector(BaseConnector):
             )
 
         # Create a URL to connect to
-        if endpoint == CURRENT_WHOIS:
-            url = f"{CURRENT_WHOIS_BASE_URL}{endpoint}"
+        if endpoint == consts.CURRENT_WHOIS:
+            url = f"{consts.CURRENT_WHOIS_BASE_URL}{endpoint}"
         else:
-            url = f"{HYAS_BASE_URL}{endpoint}"
+            url = f"{consts.HYAS_BASE_URL}{endpoint}"
 
         try:
             response = request_func(
-                url, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT
+                url, data=data, headers=headers, timeout=consts.DEFAULT_REQUEST_TIMEOUT
             )
 
         except Exception as e:
@@ -235,7 +235,7 @@ class HyasInsightConnector(BaseConnector):
             )
         if response.status_code == 401:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, HYAS_INVALID_APIKEY_ERROR),
+                action_result.set_status(phantom.APP_ERROR, consts.HYAS_INVALID_APIKEY_ERROR),
                 None,
             )
 
@@ -249,7 +249,7 @@ class HyasInsightConnector(BaseConnector):
         :return: status (success/failure)
         """
         ioc_type = ioc
-        ioc_names_list = IOC_NAME
+        ioc_names_list = consts.IOC_NAME
 
         try:
             if ioc_type in ioc_names_list:
@@ -294,265 +294,267 @@ class HyasInsightConnector(BaseConnector):
         # i.e. the param dictionary passed to this handler will be empty.
         # Also typically it does not add any data into an action_result either.
         # The status and progress messages are more important.
-        payload = json.dumps({"applied_filters": {HYAS_TEST_PAYLOAD_KEY: HYAS_TEST_PAYLOAD_VALUE}})
+        payload = json.dumps(
+            {"applied_filters": {consts.HYAS_TEST_PAYLOAD_KEY: consts.HYAS_TEST_PAYLOAD_VALUE}}
+        )
 
         self.save_progress("Connecting to endpoint")
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            HYAS_TEST_PASSIVEHASH_ENDPOINT,
+            consts.HYAS_TEST_PASSIVEHASH_ENDPOINT,
             action_result,
             data=payload,
             headers=self._headers,
         )
 
         if phantom.is_fail(ret_val):
-            self.save_progress(HYAS_TEST_CONN_FAILED)
+            self.save_progress(consts.HYAS_TEST_CONN_FAILED)
             return action_result.get_status()
 
-        self.save_progress(HYAS_TEST_CONN_PASSED)
+        self.save_progress(consts.HYAS_TEST_CONN_PASSED)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_lookup_command_and_control_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = C2ATTRIBUTION
-        ioc_dict = C2ATTRIBUTION_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.C2ATTRIBUTION
+        ioc_dict = consts.C2ATTRIBUTION_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_command_and_control_email(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = EMAIL
-        endpoint = C2ATTRIBUTION
-        ioc_dict = C2ATTRIBUTION_IOC
+        indicator_type = consts.EMAIL
+        endpoint = consts.C2ATTRIBUTION
+        ioc_dict = consts.C2ATTRIBUTION_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_command_and_control_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IP
-        endpoint = C2ATTRIBUTION
-        ioc_dict = C2ATTRIBUTION_IOC
+        indicator_type = consts.IP
+        endpoint = consts.C2ATTRIBUTION
+        ioc_dict = consts.C2ATTRIBUTION_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_whois_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = WHOIS
-        ioc_dict = WHOIS_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.WHOIS
+        ioc_dict = consts.WHOIS_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_whois_email(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = EMAIL
-        endpoint = WHOIS
-        ioc_dict = WHOIS_IOC
+        indicator_type = consts.EMAIL
+        endpoint = consts.WHOIS
+        ioc_dict = consts.WHOIS_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_whois_phone(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = PHONE
-        endpoint = WHOIS
-        ioc_dict = WHOIS_IOC
+        indicator_type = consts.PHONE
+        endpoint = consts.WHOIS
+        ioc_dict = consts.WHOIS_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_dynamicdns_email(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = EMAIL
-        endpoint = DYNAMICDNS
-        ioc_dict = DYNAMIC_IOC
+        indicator_type = consts.EMAIL
+        endpoint = consts.DYNAMICDNS
+        ioc_dict = consts.DYNAMIC_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_dynamicdns_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IP
-        endpoint = DYNAMICDNS
-        ioc_dict = DYNAMIC_IOC
+        indicator_type = consts.IP
+        endpoint = consts.DYNAMICDNS
+        ioc_dict = consts.DYNAMIC_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_dynamicdns_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = DYNAMICDNS
-        ioc_dict = DYNAMIC_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.DYNAMICDNS
+        ioc_dict = consts.DYNAMIC_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_sinkhole_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IPV4
-        endpoint = SINKHOLE
-        ioc_dict = SINKHOLE_IOC
+        indicator_type = consts.IPV4
+        endpoint = consts.SINKHOLE
+        ioc_dict = consts.SINKHOLE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_passivehash_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IPV4
-        endpoint = PASSIVEHASH
-        ioc_dict = PASSIVEHASH_IOC
+        indicator_type = consts.IPV4
+        endpoint = consts.PASSIVEHASH
+        ioc_dict = consts.PASSIVEHASH_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_passivehash_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = PASSIVEHASH
-        ioc_dict = PASSIVEHASH_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.PASSIVEHASH
+        ioc_dict = consts.PASSIVEHASH_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_ssl_certificate_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IP
-        endpoint = SSL
-        ioc_dict = SSL_IOC
+        indicator_type = consts.IP
+        endpoint = consts.SSL
+        ioc_dict = consts.SSL_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_passivedns_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = PASSIVEDNS
-        ioc_dict = PASSIVE_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.PASSIVEDNS
+        ioc_dict = consts.PASSIVE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_current_whois_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = CURRENT_WHOIS
-        ioc_dict = WHOIS_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.CURRENT_WHOIS
+        ioc_dict = consts.WHOIS_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_passivedns_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IPV4
-        endpoint = PASSIVEDNS
-        ioc_dict = PASSIVE_IOC
+        indicator_type = consts.IPV4
+        endpoint = consts.PASSIVEDNS
+        ioc_dict = consts.PASSIVE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_mobile_geolocation_information_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IP
-        endpoint = DEVICEGEO
-        ioc_dict = DEVICE_IOC
+        indicator_type = consts.IP
+        endpoint = consts.DEVICEGEO
+        ioc_dict = consts.DEVICE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_malware_information_hash(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = HASH
-        endpoint = SAMPLE_INFORMATION
-        ioc_dict = SAMPLE_INFORMATION_IOC
+        indicator_type = consts.HASH
+        endpoint = consts.SAMPLE_INFORMATION
+        ioc_dict = consts.SAMPLE_INFORMATION_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_malware_record_hash(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = HASH
-        endpoint = SAMPLE
-        ioc_dict = SAMPLE_IOC
+        indicator_type = consts.HASH
+        endpoint = consts.SAMPLE
+        ioc_dict = consts.SAMPLE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_malware_record_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = SAMPLE
-        ioc_dict = SAMPLE_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.SAMPLE
+        ioc_dict = consts.SAMPLE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_malware_record_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IPV4
-        endpoint = SAMPLE
-        ioc_dict = SAMPLE_IOC
+        indicator_type = consts.IPV4
+        endpoint = consts.SAMPLE
+        ioc_dict = consts.SAMPLE_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_command_and_control_hash(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = HASH
-        endpoint = C2ATTRIBUTION
-        ioc_dict = C2ATTRIBUTION_IOC
+        indicator_type = consts.HASH
+        endpoint = consts.C2ATTRIBUTION
+        ioc_dict = consts.C2ATTRIBUTION_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_os_indicator_hash(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = HASH
-        endpoint = OS_INDICATOR
-        ioc_dict = OS_INDICATOR_IOC
+        indicator_type = consts.HASH
+        endpoint = consts.OS_INDICATOR
+        ioc_dict = consts.OS_INDICATOR_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_os_indicator_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = OS_INDICATOR
-        ioc_dict = OS_INDICATOR_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.OS_INDICATOR
+        ioc_dict = consts.OS_INDICATOR_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_os_indicator_ip(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = IP
-        endpoint = OS_INDICATOR
-        ioc_dict = OS_INDICATOR_IOC
+        indicator_type = consts.IP
+        endpoint = consts.OS_INDICATOR
+        ioc_dict = consts.OS_INDICATOR_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_ssl_certificate_hash(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = HASH
-        endpoint = SSL
-        ioc_dict = SSL_IOC
+        indicator_type = consts.HASH
+        endpoint = consts.SSL
+        ioc_dict = consts.SSL_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
     def _handle_lookup_ssl_certificate_domain(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        indicator_type = DOMAIN
-        endpoint = SSL
-        ioc_dict = SSL_IOC
+        indicator_type = consts.DOMAIN
+        endpoint = consts.SSL
+        ioc_dict = consts.SSL_IOC
         self.save_progress("Checking the Indicator value")
         self.handle_all_actions(indicator_type, action_result, ioc_dict, endpoint, param)
 
@@ -565,7 +567,7 @@ class HyasInsightConnector(BaseConnector):
         if validated_ioc_name is not None:
             if validated_ioc_name in ioc_dict:
                 param_name = ioc_dict[validated_ioc_name]
-                if endpoint == CURRENT_WHOIS:
+                if endpoint == consts.CURRENT_WHOIS:
                     payload = json.dumps(
                         {
                             "applied_filters": {
@@ -589,23 +591,23 @@ class HyasInsightConnector(BaseConnector):
 
                 try:
                     if (
-                        endpoint != SSL
-                        and endpoint != CURRENT_WHOIS
-                        and endpoint != SAMPLE_INFORMATION
+                        endpoint != consts.SSL
+                        and endpoint != consts.CURRENT_WHOIS
+                        and endpoint != consts.SAMPLE_INFORMATION
                     ):
                         all_response[endpoint] = self.get_flatten_json_response(response, endpoint)
-                    elif endpoint == SSL:
-                        response = response.get(SSL_CERTS)
+                    elif endpoint == consts.SSL:
+                        response = response.get(consts.SSL_CERTS)
                         all_response[endpoint] = self.get_flatten_json_response(response, endpoint)
 
-                    elif endpoint == CURRENT_WHOIS:
-                        response = response.get(ITEMS)
-                        endpoint = CURRENT_WHOIS_NAME
+                    elif endpoint == consts.CURRENT_WHOIS:
+                        response = response.get(consts.ITEMS)
+                        endpoint = consts.CURRENT_WHOIS_NAME
                         all_response[endpoint] = self.get_flatten_json_response(response, endpoint)
-                    elif endpoint == SAMPLE_INFORMATION:
-                        response = response.get(SCAN_RESULT)
-                        all_response[SAMPLE_INFORMATION_NAME] = self.get_flatten_json_response(
-                            response, endpoint
+                    elif endpoint == consts.SAMPLE_INFORMATION:
+                        response = response.get(consts.SCAN_RESULT)
+                        all_response[consts.SAMPLE_INFORMATION_NAME] = (
+                            self.get_flatten_json_response(response, endpoint)
                         )
                     self.save_progress("Saving Response")
                     action_result.add_data(all_response)
@@ -618,7 +620,7 @@ class HyasInsightConnector(BaseConnector):
                     )
 
         return action_result.set_status(
-            phantom.APP_ERROR, HYAS_ERROR_MESSAGE_INVALID_INDICATOR_VALUE
+            phantom.APP_ERROR, consts.HYAS_ERROR_MESSAGE_INVALID_INDICATOR_VALUE
         )
 
     def handle_action(self, param):
@@ -654,15 +656,15 @@ class HyasInsightConnector(BaseConnector):
         optional_config_name = config.get('optional_config_name')
         """
         try:
-            self._apikey = config[HYAS_JSON_APIKEY]
+            self._apikey = config[consts.HYAS_JSON_APIKEY]
         except KeyError as ke:
             return self._initialize_error(
-                HYAS_ERROR_ASSET_API_KEY_,
+                consts.HYAS_ERROR_ASSET_API_KEY_,
                 Exception(f"KeyError: {ke}"),
             )
 
         self._headers = {
-            HYAS_JSON_APIKEY_HEADER: self._apikey,
+            consts.HYAS_JSON_APIKEY_HEADER: self._apikey,
             "Content-Type": "application/json",
             "User-Agent": "Splunk SOAR",
         }
@@ -704,7 +706,7 @@ def main():
             login_url = HyasInsightConnector._get_phantom_base_url() + "/login"
 
             print("Accessing the Login page")
-            r = requests.get(login_url, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r = requests.get(login_url, timeout=consts.DEFAULT_REQUEST_TIMEOUT)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
@@ -718,7 +720,7 @@ def main():
 
             print("Logging into Platform to get the session id")
             r2 = requests.post(
-                login_url, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT
+                login_url, data=data, headers=headers, timeout=consts.DEFAULT_REQUEST_TIMEOUT
             )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
