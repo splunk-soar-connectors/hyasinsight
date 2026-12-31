@@ -4,7 +4,7 @@ Publisher: HYAS <br>
 Connector Version: 1.3.2 <br>
 Product Vendor: HYAS <br>
 Product Name: HYAS Insight <br>
-Minimum Product Version: 5.5.0
+Minimum Product Version: 7.0.0
 
 This app implements investigative actions that return HYAS Insight Records for the given Indicators
 
