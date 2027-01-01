@@ -1,4 +1,4 @@
-# File: hyasinsight_connector.py
+# This source file is hyasinsight_connector.py.
 #
 # Copyright (c) HYAS, 2022-2026
 #
@@ -668,8 +668,6 @@ class HyasInsightConnector(BaseConnector):
             "Content-Type": "application/json",
             "User-Agent": "Splunk SOAR",
         }
-
-        # self._base_url = config.get('base_url')
 
         return phantom.APP_SUCCESS
 

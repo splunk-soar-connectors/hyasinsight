@@ -1,4 +1,4 @@
-# File: hyasinsight_view.py
+# This source file is hyasinsight_view.py.
 #
 # Copyright (c) HYAS, 2022-2026
 #

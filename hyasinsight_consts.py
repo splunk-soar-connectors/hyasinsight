@@ -1,4 +1,4 @@
-# File: hyasinsight_consts.py
+# This source file is hyasinsight_consts.py.
 #
 # Copyright (c) HYAS, 2022-2026
 #
