@@ -67,7 +67,7 @@ class HyasInsightConnector(BaseConnector):
             split_lines = error_text.split("\n")
             split_lines = [x.strip() for x in split_lines if x.strip()]
             error_text = "\n".join(split_lines)
-        except:
+        except BaseException:
             error_text = "Cannot parse error details"
 
         message = f"Status Code: {status_code}. Data from server:\n{error_text}\n"
@@ -184,7 +184,7 @@ class HyasInsightConnector(BaseConnector):
             else:
                 error_code = consts.HYAS_ERROR_CODE_MESSAGE
                 error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
-        except:
+        except BaseException:
             error_code = consts.HYAS_ERROR_CODE_MESSAGE
             error_message = consts.HYAS_ERROR_MESSAGE_UNAVAILABLE
 
@@ -194,7 +194,7 @@ class HyasInsightConnector(BaseConnector):
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_message}"
 
-        except:
+        except BaseException:
             error_text = consts.HYAS_PARSE_ERROR_MESSAGE
 
         return error_text
@@ -279,7 +279,7 @@ class HyasInsightConnector(BaseConnector):
                 action_result.set_status(phantom.APP_ERROR, "Unable to locate ioc type."),
                 None,
             )
-        except:
+        except BaseException:
             return RetVal(
                 action_result.set_status(phantom.APP_ERROR, "Error while Validating the ioc"),
                 None,
@@ -612,7 +612,7 @@ class HyasInsightConnector(BaseConnector):
                     self.save_progress("Saving Response")
                     action_result.add_data(all_response)
                     return action_result.set_status(phantom.APP_SUCCESS)
-                except:
+                except BaseException:
                     return action_result.set_status(
                         phantom.APP_ERROR,
                         "unable to flatten json response.",
